@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ИИ в профессии: заменит или усилит?</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#020a05;--panel:rgba(2,14,7,.88);--line:#0b4a22;--g:#00ff66;--gd:#0aa84a;--text:#c8ffd9;--muted:#6fbf8a;--red:#ff4d4d;--amber:#ffd23f;--blue:#4da6ff}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Mono',ui-monospace,monospace;line-height:1.55;min-height:100vh}
+#rain{position:fixed;inset:0;z-index:0;opacity:.30}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:34px 18px 60px}
+header{text-align:center;margin-bottom:22px}
+.kicker{font-family:'JetBrains Mono',monospace;color:var(--g);letter-spacing:.24em;font-size:13px;text-transform:uppercase}
+h1{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:clamp(26px,4.8vw,48px);line-height:1.1;margin:12px 0;color:var(--g);text-shadow:0 0 16px rgba(0,255,102,.55)}
+.lead{max-width:740px;margin:0 auto;color:var(--muted);font-size:14.5px}
+.toolbar{display:grid;gap:10px;max-width:880px;margin:22px auto 0}
+@media(min-width:760px){.toolbar{grid-template-columns:1.2fr 1fr}}
+input,select{width:100%;padding:12px 14px;background:#031409;border:1px solid var(--line);color:var(--g);font:inherit;font-size:14px;border-radius:4px}
+input::placeholder{color:#3f8a5b}
+input:focus,select:focus{outline:none;border-color:var(--g);box-shadow:0 0 10px rgba(0,255,102,.3)}
+.filters{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.chip{background:transparent;border:1px solid var(--line);color:var(--muted);padding:8px 13px;font:inherit;font-size:12.5px;cursor:pointer;border-radius:4px;transition:.15s}
+.chip:hover{border-color:var(--g);color:var(--g)}
+.chip.active{background:var(--g);color:#001a09;border-color:var(--g);font-weight:600}
+.board{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 0 30px rgba(0,255,102,.08),inset 0 0 40px rgba(0,255,102,.04)}
+.canvas{position:relative;height:700px}
+svg.links{position:absolute;inset:0;width:100%;height:100%}
+.core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:96px;height:96px;border-radius:50%;border:1px solid var(--g);display:flex;align-items:center;justify-content:center;flex-direction:column;background:#021a0b;color:var(--g);font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:700;box-shadow:0 0 28px rgba(0,255,102,.45);z-index:3}
+.core small{font-size:9px;letter-spacing:.16em;color:var(--muted);font-weight:400}
+.zone{position:absolute;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#2f7f4d;font-family:'JetBrains Mono',monospace;z-index:1}
+.node{position:absolute;background:#031409;border:1px solid var(--c);color:var(--text);padding:8px 12px;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;border-radius:4px;text-align:left;transition:box-shadow .18s,opacity .18s;z-index:4;box-shadow:0 0 8px color-mix(in srgb,var(--c) 35%,transparent);white-space:nowrap}
+.node small{display:block;color:var(--c);font-size:10.5px;margin-top:2px;font-weight:400}
+.node:hover{box-shadow:0 0 18px var(--c);z-index:6}
+.node.active{background:var(--c);color:#001a09}.node.active small{color:#001a09}
+.node.dim{opacity:.2}
+.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;vertical-align:-1px}
+.detail{margin-top:18px;display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+@media(max-width:900px){.detail{grid-template-columns:1fr}}
+.card,.block,.compare,.newroles{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:22px}
+.side{display:flex;flex-direction:column;gap:12px}.block{padding:16px}
+h2{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--g);font-size:26px;margin:0 0 10px;text-shadow:0 0 10px rgba(0,255,102,.4)}
+h3{margin:0 0 7px;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gd);font-family:'JetBrains Mono',monospace;font-weight:500}
+.tag{display:inline-block;border:1px solid var(--c);color:var(--c);padding:4px 10px;font-size:12px;margin-bottom:12px;border-radius:3px}
+p{margin:0 0 10px;font-size:14px}
+.metric{margin:15px 0 6px}.mt{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.bar{height:8px;background:#04200f;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.fill{height:100%;background:var(--c);box-shadow:0 0 10px var(--c);transition:width .5s}
+ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-top:1px dashed var(--line);font-size:13.5px}li:first-child{border-top:0}li::before{content:"> ";color:var(--g)}
+.paths{display:flex;flex-wrap:wrap;gap:7px}.path{border:1px solid var(--line);padding:6px 9px;font-size:12.5px;color:var(--muted);border-radius:3px}
+input[type=range]{padding:0;accent-color:var(--g);border:0;background:none}
+label{font-size:12.5px;color:var(--muted);display:block;margin-bottom:8px}
+.compare,.newroles{margin-top:18px}.cmpsel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--gd);font-weight:500}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}
+.role{border:1px solid var(--line);padding:14px;background:#031409;border-radius:4px}
+.role b{color:var(--g);font-weight:600;font-size:14px;display:block;margin-bottom:5px}
+.role p{margin:0;color:var(--muted);font-size:13px}
+.note{margin-top:18px;font-size:12px;color:#4f9a6b;text-align:center}
+@media(max-width:760px){.node{font-size:11px;padding:6px 8px}.core{width:70px;height:70px;font-size:20px}.zone{display:none}}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<div class="wrap">
+<header>
+<h1>ИИ в профессии:<br>заменит или усилит?</h1>
+<p class="lead">Нажмите на профессию на карте или найдите её в поиске. Вы увидите, что может взять на себя ИИ, что останется за человеком и какие навыки стоит развивать.</p>
+<div class="toolbar">
+<input id="q" placeholder="Найдите профессию: врач, юрист, программист…" oninput="render()">
+<select id="pick" onchange="focusJob(this.value)"><option value="">Выберите профессию</option></select>
+</div>
+<div class="filters">
+<button class="chip active" data-f="all" onclick="setFilter(this)">Все профессии</button>
+<button class="chip" data-f="replace" onclick="setFilter(this)">ИИ может заменить часть работы</button>
+<button class="chip" data-f="hybrid" onclick="setFilter(this)">ИИ помогает человеку</button>
+<button class="chip" data-f="boost" onclick="setFilter(this)">ИИ сильно помогает</button>
+</div>
+</header>
+<div class="board"><div class="canvas" id="canvas">
+<svg class="links" id="links"></svg>
+<div class="core" id="core">ИИ<small>ЯДРО</small></div>
+</div></div>
+<div class="legend">
+<div><i style="background:var(--red)"></i>ИИ может взять большую часть однообразной работы</div>
+<div><i style="background:var(--amber)"></i>Человек и ИИ работают вместе</div>
+<div><i style="background:var(--g)"></i>ИИ заметно помогает специалисту</div>
+</div>
+<div class="detail">
+<section class="card" id="main"></section>
+<aside class="side">
+<div class="block"><h3>Что ИИ может делать</h3><p id="ai" style="margin:0"></p></div>
+<div class="block"><h3>Что остаётся за человеком</h3><p id="human" style="margin:0"></p></div>
+<div class="block"><h3>Примеры задач</h3><ul id="tasks"></ul></div>
+<div class="block"><h3>Что полезно уметь</h3><ul id="skills"></ul></div>
+<div class="block"><h3>Куда можно расти</h3><div class="paths" id="paths"></div></div>
+<div class="block"><label for="routine">Сколько времени в вашей работе уходит на повторяющиеся задачи?</label><input id="routine" type="range" min="0" max="100" value="40" oninput="plan()"><p id="plan" style="margin:10px 0 0"></p></div>
+</aside>
+</div>
+<div class="compare">
+<h2 style="font-size:22px">Сравнить две профессии</h2>
+<div class="cmpsel"><select id="c1" onchange="compare()"></select><select id="c2" onchange="compare()"></select></div>
+<div class="tw" id="cmp"></div>
+</div>
+<div class="newroles">
+<h2 style="font-size:22px">Новые роли рядом с ИИ</h2>
+<p style="color:var(--muted)">ИИ создаёт спрос на людей, которые умеют ставить ему задачи, проверять результаты и отвечать за решения.</p>
+<div class="roles">
+<div class="role"><b>Специалист по ИИ-процессам</b><p>Находит повторяющиеся задачи и настраивает ИИ так, чтобы они делались быстрее.</p></div>
+<div class="role"><b>Проверяющий ответы ИИ</b><p>Проверяет тексты, расчёты и выводы ИИ на ошибки и неточные факты.</p></div>
+<div class="role"><b>Специалист по данным</b><p>Собирает и объясняет данные, чтобы решения принимались не наугад.</p></div>
+<div class="role"><b>Специалист по безопасности ИИ</b><p>Следит, чтобы ИИ не раскрывал данные и не принимал опасных решений.</p></div>
+</div>
+</div>
+<p class="note">Оценки ориентировочные: они показывают масштаб автоматизации повторяющихся задач, а не точный прогноз исчезновения профессии.</p>
+</div>
+<script>
+const jobs=[
+{n:"Оператор поддержки",x:14,y:30,c:"replace",ap:82,hp:35,short:"Простые вопросы может отвечать бот",at:"Отвечает на простые вопросы, ищет информацию о клиенте и подсказывает решение.",ht:"Помогает в сложных или эмоциональных ситуациях и отвечает перед клиентом.",tasks:["ИИ отвечает на частые вопросы","Человек разбирает жалобу или конфликт","Вместе проверяют, помогло ли решение"],skills:["Спокойно общаться с людьми","Разбирать сложные случаи","Проверять ответы ИИ"],paths:["Специалист по клиентскому опыту","Аналитик обращений","Настройщик ИИ-помощников"],tag:"боты"},
+{n:"Водитель доставки",x:14,y:70,c:"replace",ap:74,hp:55,short:"Маршрут и заказы часто планирует программа",at:"Строит маршрут, считает время доставки и следит за заказом.",ht:"Передаёт заказ, помогает в сложных ситуациях и находит нужный адрес.",tasks:["ИИ строит маршрут","Человек передаёт заказ клиенту","Вместе решают спорную ситуацию"],skills:["Общаться с клиентами","Работать с приложениями","Решать нестандартные ситуации"],paths:["Логист","Координатор доставки","Специалист по клиентскому сервису"],tag:"авто-маршруты"},
+{n:"Бухгалтер",x:30,y:50,c:"hybrid",ap:62,hp:70,short:"Простые расчёты делает программа, сложные вопросы — человек",at:"Читает документы, проверяет цифры, готовит отчёты и находит необычные суммы.",ht:"Разбирает сложные случаи, оценивает риски и принимает окончательное решение.",tasks:["ИИ проверяет документы","Человек разбирает спорную операцию","Вместе готовят отчёт"],skills:["Работать с таблицами","Понимать финансы","Объяснять цифры руководству"],paths:["Финансовый аналитик","Специалист по внутреннему контролю","Финансовый консультант"],tag:"ИИ + человек"},
+{n:"Копирайтер",x:34,y:16,c:"hybrid",ap:58,hp:75,short:"ИИ пишет черновик, человек добавляет смысл",at:"Предлагает варианты текста, заголовки и структуру.",ht:"Придумывает идею, проверяет факты и делает текст понятным для читателя.",tasks:["ИИ предлагает черновик","Человек выбирает идею и проверяет факты","Вместе адаптируют текст для площадки"],skills:["Придумывать идеи","Редактировать текст","Проверять факты"],paths:["Контент-стратег","Редактор","Специалист по бренд-коммуникациям"],tag:"ИИ + человек"},
+{n:"Юрист",x:60,y:14,c:"hybrid",ap:49,hp:80,short:"ИИ быстро ищет информацию, человек принимает решения",at:"Ищет законы и похожие дела, пересказывает документы и готовит черновики.",ht:"Оценивает риски, ведёт переговоры и отвечает за решение.",tasks:["ИИ ищет похожие дела","Человек оценивает риски","Вместе готовят договор или позицию"],skills:["Проверять юридические выводы","Вести переговоры","Понимать отрасль клиента"],paths:["Юрист по цифровому праву","Специалист по комплаенсу","Юрист-консультант"],tag:"ИИ + человек"},
+{n:"Дизайнер",x:34,y:86,c:"hybrid",ap:47,hp:78,short:"ИИ предлагает варианты, дизайнер выбирает лучший",at:"Быстро предлагает идеи, макеты и картинки.",ht:"Выбирает идею, следит за вкусом и тем, чтобы дизайн подходил бренду.",tasks:["ИИ делает варианты макета","Дизайнер выбирает направление","Вместе доводят финальный вариант"],skills:["Понимать бренд","Давать ясные задания ИИ","Оценивать вкус и смысл"],paths:["Арт-директор","Дизайнер интерфейсов","Специалист по бренду"],tag:"ИИ + человек"},
+{n:"HR-специалист",x:60,y:88,c:"hybrid",ap:44,hp:82,short:"ИИ помогает искать кандидатов, человек выбирает",at:"Помогает просмотреть резюме, подготовить вопросы и понять, чему учить сотрудников.",ht:"Понимает, подойдёт ли человек команде, и выстраивает доверие.",tasks:["ИИ сортирует резюме","Человек проводит собеседование","Вместе готовят план обучения"],skills:["Общаться с людьми","Замечать предвзятость ИИ","Планировать обучение"],paths:["HR-бизнес-партнёр","Специалист по обучению","Специалист по справедливому найму"],tag:"ИИ + человек"},
+{n:"Врач",x:78,y:20,c:"boost",ap:24,hp:92,short:"ИИ помогает врачу, но не заменяет его",at:"Помогает изучить снимки, симптомы и историю болезни.",ht:"Ставит диагноз, объясняет лечение и отвечает за решение.",tasks:["ИИ помогает найти похожие случаи","Человек осматривает и разговаривает с пациентом","Вместе проверяют возможный диагноз"],skills:["Проверять советы ИИ","Объяснять сложное простыми словами","Принимать решения с высокой ответственностью"],paths:["Врач с цифровой специализацией","Клинический исследователь","Специалист по цифровому здравоохранению"],tag:"второй взгляд"},
+{n:"Учитель",x:86,y:38,c:"boost",ap:21,hp:94,short:"ИИ готовит задания, учитель ведёт урок",at:"Создаёт задания, объясняет материал по-разному и проверяет упражнения.",ht:"Поддерживает ученика, учит думать самостоятельно и вызывает доверие.",tasks:["ИИ готовит варианты заданий","Учитель объясняет и поддерживает ученика","Вместе разбирают ошибки"],skills:["Объяснять понятно","Замечать состояние ученика","Проверять ответы ИИ"],paths:["Методист по цифровому обучению","Наставник","Специалист по образовательным программам"],tag:"ИИ-помощник"},
+{n:"Программист",x:72,y:52,c:"boost",ap:31,hp:88,short:"ИИ помогает писать код, человек продумывает решение",at:"Помогает писать части кода, находить ошибки и делать тесты.",ht:"Продумывает, как будет работать программа, следит за безопасностью и принимает решения.",tasks:["ИИ пишет фрагмент кода","Человек продумывает архитектуру","Вместе ищут и исправляют ошибку"],skills:["Ясно ставить задачи ИИ","Проверять код","Понимать продукт и пользователей"],paths:["Инженер по ИИ-системам","Архитектор программ","Специалист по автоматизации"],tag:"ИИ-помощник"},
+{n:"Специалист по данным",x:86,y:68,c:"boost",ap:27,hp:86,short:"ИИ помогает считать, человек объясняет, что это значит",at:"Помогает подготовить данные, написать запросы и найти закономерности.",ht:"Понимает, какой вопрос важен для бизнеса, проверяет данные и объясняет выводы.",tasks:["ИИ готовит черновик анализа","Человек проверяет качество данных","Вместе объясняют, что делать дальше"],skills:["Статистика","Проверять качество данных","Объяснять выводы без сложных терминов"],paths:["Аналитик данных","Инженер по данным","Специалист по ИИ-этике"],tag:"ИИ-помощник"},
+{n:"Руководитель проекта",x:76,y:85,c:"boost",ap:19,hp:92,short:"ИИ готовит отчёты, руководитель принимает решения",at:"Собирает информацию о задачах, готовит планы и следит за сроками.",ht:"Договаривается с людьми, решает конфликты и выбирает главное.",tasks:["ИИ собирает статусы","Руководитель распределяет задачи","Вместе готовят план на неделю"],skills:["Общаться с командой","Расставлять приоритеты","Принимать решения без полной информации"],paths:["Руководитель продукта","Консультант по изменениям","Специалист по операционной эффективности"],tag:"ИИ-помощник"}
+];
+const C={replace:{col:"#ff4d4d",label:"ИИ может заменить часть работы"},hybrid:{col:"#ffd23f",label:"ИИ помогает человеку"},boost:{col:"#00ff66",label:"ИИ сильно помогает человеку"}};
+let filter='all',current=null;
+const canvas=document.getElementById('canvas'),links=document.getElementById('links'),core=document.getElementById('core'),pick=document.getElementById('pick'),c1=document.getElementById('c1'),c2=document.getElementById('c2');
+jobs.forEach((j,i)=>{const o=`<option value="${i}">${j.n}</option>`;pick.insertAdjacentHTML('beforeend',o);c1.insertAdjacentHTML('beforeend',o);c2.insertAdjacentHTML('beforeend',o)});c1.value=7;c2.value=0;
+function setFilter(b){document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.f;render()}
+function match(j){const q=document.getElementById('q').value.trim().toLowerCase();return (filter==='all'||j.c===filter)&&(!q||j.n.toLowerCase().includes(q)||j.short.toLowerCase().includes(q))}
+
+function layout(){
+const W=canvas.clientWidth,mobile=W<760;
+const nodes=[...canvas.querySelectorAll('.node')];
+const H=mobile?Math.max(900,nodes.length*70):700;canvas.style.height=H+'px';
+const pad=10,gap=14;
+const cr={w:core.offsetWidth+gap,h:core.offsetHeight+gap};
+const P=nodes.map((el,i)=>{const j=jobs[i];return{el,w:el.offsetWidth,h:el.offsetHeight,x:j.x/100*W,y:j.y/100*H}});
+const ccx=W/2,ccy=H/2;
+for(let it=0;it<400;it++){
+ let moved=false;
+ for(let a=0;a<P.length;a++){
+  for(let b=a+1;b<P.length;b++){
+   const A=P[a],B=P[b];
+   const dx=B.x-A.x,dy=B.y-A.y;
+   const ox=(A.w+B.w)/2+gap-Math.abs(dx),oy=(A.h+B.h)/2+gap-Math.abs(dy);
+   if(ox>0&&oy>0){moved=true;
+    if(oy<ox){const s=dy>=0?1:-1;A.y-=s*oy/2;B.y+=s*oy/2}
+    else{const s=dx>=0?1:-1;A.x-=s*ox/2;B.x+=s*ox/2}
+   }
+  }
+  const A=P[a];
+  const dx=A.x-ccx,dy=A.y-ccy;
+  const ox=(A.w+cr.w)/2-Math.abs(dx),oy=(A.h+cr.h)/2-Math.abs(dy);
+  if(ox>0&&oy>0){moved=true;
+   if(oy<ox){A.y+=(dy>=0?1:-1)*oy}else{A.x+=(dx>=0?1:-1)*ox}
+  }
+  A.x=Math.min(W-A.w/2-pad,Math.max(A.w/2+pad,A.x));
+  A.y=Math.min(H-A.h/2-pad,Math.max(A.h/2+pad+(mobile?0:22),A.y));
+ }
+ if(!moved)break;
+}
+P.forEach(p=>{p.el.style.left=(p.x-p.w/2)+'px';p.el.style.top=(p.y-p.h/2)+'px'});
+links.setAttribute('viewBox',`0 0 ${W} ${H}`);
+links.innerHTML=P.map((p,i)=>`<line x1="${ccx}" y1="${ccy}" x2="${p.x}" y2="${p.y}" stroke="${C[jobs[i].c].col}" stroke-opacity="${match(jobs[i])?0.4:0.07}" stroke-width="1" stroke-dasharray="4 4"/>`).join('');
+}
+function render(){
+canvas.querySelectorAll('.node').forEach(n=>n.remove());
+jobs.forEach(j=>{const b=document.createElement('button');b.className='node'+(match(j)?'':' dim')+(current===j?' active':'');b.style.setProperty('--c',C[j.c].col);b.innerHTML=`${j.n}<small>${j.tag}</small>`;b.onclick=()=>select(j);canvas.appendChild(b)});
+layout()}
+function focusJob(i){if(i==='')return;document.getElementById('q').value='';filter='all';document.querySelectorAll('.chip').forEach((x,k)=>x.classList.toggle('active',k===0));select(jobs[+i])}
+function select(j){current=j;const c=C[j.c];
+document.getElementById('main').innerHTML=`<span class="tag" style="--c:${c.col}">${c.label}</span><h2>${j.n}</h2><p><b>Что меняется:</b> ${j.short}.</p><div class="metric" style="--c:${c.col}"><div class="mt"><span>Сколько однообразной работы может взять ИИ</span><span>${j.ap}%</span></div><div class="bar"><div class="fill" style="width:${j.ap}%"></div></div></div><div class="metric" style="--c:var(--blue)"><div class="mt"><span>Насколько важен человек</span><span>${j.hp}%</span></div><div class="bar"><div class="fill" style="width:${j.hp}%"></div></div></div>`;
+document.getElementById('ai').textContent=j.at;document.getElementById('human').textContent=j.ht;
+document.getElementById('tasks').innerHTML=j.tasks.map(t=>`<li>${t}</li>`).join('');
+document.getElementById('skills').innerHTML=j.skills.map(s=>`<li>${s}</li>`).join('');
+document.getElementById('paths').innerHTML=j.paths.map(p=>`<span class="path">${p}</span>`).join('');
+plan();render()}
+function plan(){if(!current)return;const v=+document.getElementById('routine').value;let t;
+if(v<30)t='У вас много задач, где важно понимать людей и ситуацию. ИИ может быть помощником, но главную ценность создаёте вы.';
+else if(v<65)t='У вас заметная часть повторяющихся задач. Начните отдавать ИИ одну простую задачу в неделю и обязательно проверяйте результат.';
+else t='В вашей работе много однообразных действий. ИИ может сильно сэкономить время, но важно научиться проверять его результат и брать на себя сложные решения.';
+document.getElementById('plan').innerHTML=`<b style="color:var(--g)">Совет:</b> ${t}`}
+function compare(){const a=jobs[+c1.value],b=jobs[+c2.value];
+document.getElementById('cmp').innerHTML=`<table><tr><th></th><th>${a.n}</th><th>${b.n}</th></tr><tr><th>ИИ может взять</th><td>${a.ap}%</td><td>${b.ap}%</td></tr><tr><th>Важность человека</th><td>${a.hp}%</td><td>${b.hp}%</td></tr><tr><th>За человеком</th><td>${a.ht}</td><td>${b.ht}</td></tr><tr><th>Что уметь</th><td>${a.skills.join(', ')}</td><td>${b.skills.join(', ')}</td></tr><tr><th>Куда расти</th><td>${a.paths[0]}</td><td>${b.paths[0]}</td></tr></table>`}
+select(jobs[7]);compare();
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,120)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
+
+const cv=document.getElementById('rain'),cx=cv.getContext('2d');let cols,drops;
+function size(){cv.width=innerWidth;cv.height=innerHeight;cols=Math.floor(cv.width/16);drops=Array(cols).fill(0).map(()=>Math.random()*-50)}
+size();addEventListener('resize',size);
+const digits='0123456789';
+setInterval(()=>{cx.fillStyle='rgba(2,10,5,.12)';cx.fillRect(0,0,cv.width,cv.height);cx.fillStyle='#00ff66';cx.font='14px "JetBrains Mono", monospace';
+drops.forEach((y,i)=>{cx.fillText(digits[Math.floor(Math.random()*digits.length)],i*16,y*16);drops[i]=(y*16>cv.height&&Math.random()>.975)?0:y+1})},60);
+</script>
+</body>
+</html>
